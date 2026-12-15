@@ -3,393 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PO 补货流程</title>
-<meta name="claude:search" content="PO 自动化补货流程图页：一张标准流程图（开始和结束、处理框、菱形判断、是否分支），画出补货工具从拉数据、判断补不补、算件数、扣在途到导出要货表的过程，图上标了这次要解决的问题；下面是每个问题的现状、每一步的规则、例子和数据。白底大字、浅灰圆角卡片的苹果官网式版面。也可以叫补货逻辑流程图、要货表口径说明。">
+<title>PO 补货流程图</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#000);--card:light-dark(#f5f5f7,#1c1c1e);--card2:light-dark(#fff,#2c2c2e);
---ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#a1a1a6);--ink3:light-dark(#86868b,#8e8e93);--hair:light-dark(#d2d2d7,#38383a);
---blue:light-dark(#0066cc,#2997ff);--ok:light-dark(#00703c,#30d158);--okb:light-dark(#e2f4e8,#12301d);
---warn:light-dark(#b64400,#ff9f0a);--warnb:light-dark(#fdeadf,#3b2410);--todo:light-dark(#515154,#c7c7cc);--todob:light-dark(#e8e8ed,#2c2c2e);
---night:light-dark(#000,#1c1c1e);--night2:light-dark(#1c1c1e,#2c2c2e);--night3:light-dark(#2c2c2e,#3a3a3c);
+--bg:light-dark(#fff,#000);--card:light-dark(#f5f5f7,#161617);--card2:light-dark(#fff,#2c2c2e);
+--ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#a1a1a6);--ink3:light-dark(#86868b,#8e8e93);--hair:light-dark(#d2d2d7,#424245);
+--blue:light-dark(#0071e3,#2997ff);--dfill:light-dark(#eef5ff,#0c2440);
+--warn:light-dark(#c2410c,#ff9f0a);--warnb:light-dark(#fff1e8,#3b2410);--todob:light-dark(#e8e8ed,#2c2c2e);
 --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
 --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:124px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--text);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
-h1,h2,h3{font-family:var(--disp);letter-spacing:-.025em;margin:0;text-wrap:balance}
-p{margin:0}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px;border-radius:10px}
-.w{max-width:1240px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
-
-.top{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair);z-index:9}
-@media(min-width:900px){.top{position:sticky;top:0}}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;flex-wrap:wrap}
-.bar b{font:600 18px/1.2 var(--disp);letter-spacing:-.02em}
-.bar span{font-size:13px;color:var(--ink2)}
-.links{display:flex;gap:6px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
-.links::-webkit-scrollbar{display:none}
-.links a{flex:none;display:inline-flex;align-items:center;min-height:40px;font-size:14px;color:var(--ink);background:var(--card);border-radius:980px;padding:0 15px}
-.links a:hover{text-decoration:none;background:var(--todob)}
-
-.hero{padding-top:56px;padding-bottom:30px}
-h1{font-size:clamp(34px,5.2vw,52px);line-height:1.07;font-weight:600}
-h1 span{display:block;color:var(--ink3)}
-.lead{font-size:19px;line-height:1.55;color:var(--ink2);max-width:46em;margin-top:18px}
-
-.flowfig{margin:0}
-.flowwrap{overflow-x:auto;background:var(--card);border-radius:28px;padding:24px}
-.flowwrap svg{display:block;width:100%;height:auto;min-width:1040px}
-.flowwrap svg text{font-family:var(--text)}
-.flowfig figcaption{font-size:14px;color:var(--ink2);margin-top:14px;max-width:62em}
-
-.st{display:inline-block;font-size:13px;font-weight:600;line-height:1;padding:5px 10px;border-radius:980px;white-space:nowrap}
-.ok{color:var(--ok);background:var(--okb)}
-.warn{color:var(--warn);background:var(--warnb)}
-.todo{color:var(--todo);background:var(--todob)}
-.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 13px/1 var(--disp);font-style:normal;margin-right:7px;vertical-align:1px}
-
-section{padding-top:64px}
-h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:600}
-.sub2{color:var(--ink2);font-size:17px;max-width:46em;margin:12px 0 26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:20px}
-.card{background:var(--card);border-radius:28px;padding:28px 30px}
-.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:14px}
-.card h3{font-size:22px;line-height:1.25;font-weight:600;flex:1 1 260px}
-.card ul{margin:0;padding-left:1.15em}
-.card li{margin:7px 0}
-.card li::marker{color:var(--ink3)}
-.eg{background:var(--card2);border-radius:18px;padding:14px 18px;margin-top:16px;font-size:15px;line-height:1.6}
-.eg b{font-weight:600}
-.note{font-size:14px;color:var(--ink2);margin-top:12px}
-.seq{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;counter-reset:s}
-.seq li{position:relative;background:var(--card2);border-radius:18px;padding:14px 16px 14px 54px;margin:0}
-.seq li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 14px/1 var(--disp)}
-
-.iss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:20px}
-.is{background:var(--card);border-radius:28px;padding:26px 28px;display:flex;flex-direction:column;gap:12px}
-.is header{display:flex;gap:14px;align-items:flex-start}
-.no{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--warn);color:#fff;font:600 15px/1 var(--disp)}
-.is h3{font-size:19px;line-height:1.4;font-weight:600}
-.is p{font-size:15px;line-height:1.6;color:var(--ink2)}
-.is p b{color:var(--ink);font-weight:600}
-.is .where{margin-top:auto;font-size:14px;border-top:1px solid var(--hair);padding-top:12px}
-
-.dark{background:var(--night);color:#f5f5f7;margin-top:64px;padding:60px 0 64px}
-.dark h2{color:#f5f5f7}
-.dark .sub2{color:#a1a1a6}
-.dark .card{background:var(--night2);color:#f5f5f7}
-.dark .card li,.dark .card p{color:#d1d1d6}
-.dark .eg{background:var(--night3)}
-.dark .warn{color:#ff9f0a;background:#3b2410}
-.kpis{display:flex;flex-wrap:wrap;gap:18px 34px;margin:4px 0 10px}
-.kpi{font:600 44px/1.05 var(--disp);letter-spacing:-.04em;color:#f5f5f7}
-.kpi small{display:block;font:400 14px/1.4 var(--text);letter-spacing:0;color:#a1a1a6;margin-top:4px}
-
-.bl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
-.bl div{background:var(--card);border-radius:22px;padding:20px 22px}
-.bl b{display:block;font:600 17px/1.35 var(--disp);margin-bottom:6px}
-.bl p{color:var(--ink2);font-size:15px}
-footer{color:var(--ink3);font-size:13px;border-top:1px solid var(--hair);margin-top:64px;padding-top:22px;padding-bottom:48px}
-footer p{margin:0 0 6px}
-@media(max-width:600px){.card,.is{padding:22px 20px;border-radius:24px}.lead{font-size:17px}.kpi{font-size:36px}.flowwrap{padding:16px;border-radius:22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--text);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.top{max-width:1240px;margin:0 auto;padding:48px 24px 20px}
+h1{font:600 clamp(30px,4.6vw,46px)/1.08 var(--disp);letter-spacing:-.028em;margin:0}
+.top p{margin:12px 0 0;color:var(--ink2);font-size:17px}
+.qi{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px/1 var(--disp);vertical-align:2px;margin:0 3px}
+.qi.p{background:var(--warn)}
+main{max-width:1240px;margin:0 auto;padding:0 24px 56px}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;width:100%;height:auto;min-width:1040px}
+svg text{font-family:var(--text)}
+.qa{cursor:help;outline:none}
+.qa:hover circle{filter:brightness(1.15)}
+.qa:focus-visible circle{stroke:var(--ink);stroke-width:2.5}
+.tip{position:absolute;z-index:20;width:max-content;max-width:min(400px,calc(100vw - 24px));background:color-mix(in srgb,var(--card2) 94%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent);padding:14px 18px;font-size:14px;line-height:1.65;color:var(--ink);pointer-events:none}
+.tip[hidden]{display:none}
+.tip b{display:block;font:600 15px/1.4 var(--disp);color:var(--blue);margin-bottom:6px}
+.tip.p b{color:var(--warn)}
+.tip p{margin:0 0 5px}.tip p:last-child{margin:0}
+@media(max-width:600px){.top{padding:32px 16px 14px}main{padding:0 12px 40px}.top p{font-size:15px}}
 </style>
 </head>
 <body>
-<nav class="top" aria-label="页面导航"><div class="w">
-<div class="bar"><b>PO 自动化 · 补货流程图</b><span>按工具 v2.2.4 的规则画 · 2026-12-15</span></div>
-<div class="links"><a href="#flow">流程图</a><a href="#issues">这次要解决的问题</a><a href="#steps">每一步怎么算</a><a href="#special">日均特例</a><a href="#season">季节品</a><a href="#blind">规则管不到的地方</a></div>
-</div></nav>
-
-<main>
-<header class="hero w">
-<h1>PO 自动化补货流程图。<span>哪里不对、哪里不够，请大家提。</span></h1>
-<p class="lead">这是现在的补货工具从点 Update 到出要货表的完整判断过程：菱形是判断，顺着箭头走。图上橙色的「问题 1–5」，是 Max 这次要一并解决的，下面逐条写了现在是什么情况。</p>
-</header>
-
-<div class="w">
-<figure class="flowfig" id="flow">
-<div class="flowwrap"><svg viewBox="0 0 1200 2960" role="img" aria-label="补货工具的判断流程图：采购点 Update 拉数据后，每个在售品依次判断能不能进、挂供应商、算日均、白名单、评级、算毛需求、扣在途、最后调整，过了的进要货表并导出；不补的出口都汇到右边的「不补」。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink3)"/></marker></defs><rect x="270.0" y="18.0" width="320" height="56" rx="28.0" fill="var(--ink)"/><text x="430.0" y="52.3" font-size="17" font-weight="600" fill="var(--bg)" text-anchor="middle">开始：采购点「Update」</text><polygon points="252.0,106.0 630.0,106.0 608.0,184.0 230.0,184.0" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3" stroke-linejoin="round"/><text x="430.0" y="129.4" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">拉数据</text><text x="430.0" y="153.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">在售品、库存、每天卖了几件、进货批次、</text><text x="430.0" y="173.3" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">在途 PO、在跑活动、季节 note、丸晟在途表</text><rect x="270.0" y="216.0" width="320" height="52" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="430.0" y="248.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">每个在售品走一遍</text><polygon points="430.0,300.0 600.0,354.0 430.0,408.0 260.0,354.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="349.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">不能进、预售，</text><text x="430.0" y="370.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">或 ranking 9？</text><rect x="240.0" y="440.0" width="380" height="70" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="430.0" y="469.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">挂一家供应商</text><text x="430.0" y="493.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">定运输方式、到货日、补到日</text><rect x="230.0" y="542.0" width="400" height="70" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><line x1="243.0" y1="542.0" x2="243.0" y2="612.0" stroke="var(--hair)" stroke-width="1.3"/><line x1="617.0" y1="542.0" x2="617.0" y2="612.0" stroke="var(--hair)" stroke-width="1.3"/><text x="430.0" y="571.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">算日均</text><text x="430.0" y="595.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">有货的日子平均一天卖几件，含四种特例</text><polygon points="430.0,644.0 580.0,694.0 430.0,744.0 280.0,694.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="699.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">白名单？</text><polygon points="430.0,776.0 600.0,830.0 430.0,884.0 260.0,830.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="825.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">副食粮油、季节品</text><text x="430.0" y="846.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">等不看评级？</text><polygon points="430.0,916.0 600.0,970.0 430.0,1024.0 260.0,970.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="965.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">卖过、有类目、</text><text x="430.0" y="986.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">同类目够 10 个？</text><polygon points="430.0,1056.0 580.0,1106.0 430.0,1156.0 280.0,1106.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="1111.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">A 级或 B 级？</text><rect x="240.0" y="1196.0" width="380" height="70" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="430.0" y="1225.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">算毛需求</text><text x="430.0" y="1249.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">日均 × 补货天数 − 到货时还剩的库存</text><polygon points="430.0,1298.0 580.0,1348.0 430.0,1398.0 280.0,1348.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="1353.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">毛需求 &gt; 0？</text><polygon points="430.0,1430.0 600.0,1484.0 430.0,1538.0 260.0,1484.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="1479.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">丸晟，且放了</text><text x="430.0" y="1500.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">在途表？</text><polygon points="430.0,1570.0 580.0,1620.0 430.0,1670.0 280.0,1620.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="1625.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">有在途？</text><polygon points="430.0,1702.0 620.0,1771.0 430.0,1840.0 240.0,1771.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="1755.8" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">4 开头家居，</text><text x="430.0" y="1776.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">在途 7 天以上才到、</text><text x="430.0" y="1798.0" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">到之前会卖完？</text><rect x="210.0" y="1872.0" width="440" height="70" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="430.0" y="1901.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">在途算进库存，再算件数</text><text x="430.0" y="1925.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">推算到货：下单日 + 海运 60 / 空运 30 / 本地 7 天</text><polygon points="430.0,2004.0 580.0,2054.0 430.0,2104.0 280.0,2054.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="2059.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 &gt; 0？</text><polygon points="430.0,2170.0 580.0,2220.0 430.0,2270.0 280.0,2220.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="2225.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">正在清仓？</text><polygon points="430.0,2302.0 590.0,2352.0 430.0,2402.0 270.0,2352.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="2357.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">淡季的季节品？</text><polygon points="430.0,2434.0 580.0,2484.0 430.0,2534.0 280.0,2484.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="2489.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">亚米比价？</text><rect x="665.0" y="2458.0" width="290" height="52" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="810.0" y="2490.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 × 0.8，往下取整</text><polygon points="810.0,2538.0 960.0,2588.0 810.0,2638.0 660.0,2588.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="810.0" y="2593.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">还有 1 件以上？</text><polygon points="430.0,2628.0 600.0,2682.0 430.0,2736.0 260.0,2682.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="430.0" y="2677.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">丸晟 + 海运，</text><text x="430.0" y="2698.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">不到 10 件？</text><rect x="240.0" y="2768.0" width="380" height="70" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="430.0" y="2797.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">进要货表</text><text x="430.0" y="2821.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">打标：黑名单、灰底</text><rect x="260.0" y="2870.0" width="340" height="56" rx="28.0" fill="var(--ink)"/><text x="430.0" y="2904.3" font-size="17" font-weight="600" fill="var(--bg)" text-anchor="middle">导出要货表（Excel）</text><rect x="830.0" y="2864.0" width="320" height="68" rx="34.0" fill="var(--warnb)" stroke="var(--warn)" stroke-width="1.5"/><text x="990.0" y="2892.3" font-size="17" font-weight="600" fill="var(--warn)" text-anchor="middle">不补</text><text x="990.0" y="2916.4" font-size="14" font-weight="400" fill="var(--warn)" text-anchor="middle">只看寄售 / FBH 时会列出，Qty 0</text><path d="M430.0 74.0 L430.0 106.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 184.0 L430.0 216.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 268.0 L430.0 300.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 408.0 L430.0 440.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 510.0 L430.0 542.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 612.0 L430.0 644.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 744.0 L430.0 776.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 884.0 L430.0 916.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1024.0 L430.0 1056.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1156.0 L430.0 1196.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1266.0 L430.0 1298.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1398.0 L430.0 1430.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1538.0 L430.0 1570.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1670.0 L430.0 1702.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1840.0 L430.0 1872.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="440.0" y="428.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="440.0" y="764.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="440.0" y="904.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="440.0" y="1044.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="440.0" y="1176.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="440.0" y="1418.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="440.0" y="1558.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="440.0" y="1690.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="440.0" y="1860.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><rect x="670.0" y="326.0" width="280" height="56" rx="28.0" fill="var(--todob)"/><text x="810.0" y="360.3" font-size="17" font-weight="600" fill="var(--ink2)" text-anchor="middle">不出现在任何表里</text><path d="M600.0 354.0 L670.0 354.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="610.0" y="345.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><rect x="23.0" y="662.0" width="210" height="64" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="128.0" y="689.1" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 = 月度量</text><text x="128.0" y="711.5" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">− 库存</text><path d="M280.0 694.0 L233.0 694.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="270.0" y="685.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="end">是</text><path d="M128.0 726.0 L128.0 756.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="128.0" cy="772.0" r="16" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.5"/><text x="128.0" y="777.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A</text><text x="154.0" y="777.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="start">接到「最后调整」</text><path d="M260.0 830.0 L214.0 830.0 L214.0 1231.0 L240.0 1231.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="250.0" y="821.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="end">是</text><path d="M600.0 970.0 L1140.0 970.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="610.0" y="961.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="1128.0" y="961.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">没卖出、没类目、同类太少</text><polygon points="810.0,1052.0 970.0,1106.0 810.0,1160.0 650.0,1106.0" fill="var(--card2)" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round"/><text x="810.0" y="1101.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">C 级：</text><text x="810.0" y="1122.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">寄售或 FBH？</text><path d="M580.0 1106.0 L650.0 1106.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="590.0" y="1097.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><path d="M810.0 1160.0 L810.0 1231.0 L620.0 1231.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="820.0" y="1180.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><path d="M970.0 1106.0 L1140.0 1106.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="980.0" y="1097.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="1128.0" y="1097.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">自营的 C 级</text><path d="M580.0 1348.0 L1140.0 1348.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="590.0" y="1339.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="1128.0" y="1339.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">库存够卖</text><rect x="660.0" y="1456.0" width="300" height="56" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="810.0" y="1490.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 = 毛需求 − 表里在途</text><path d="M600.0 1484.0 L660.0 1484.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="610.0" y="1475.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><path d="M960.0 1484.0 L1000.0 1484.0 L1000.0 1972.0 L435.0 1972.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="22.0" y="1592.0" width="220" height="56" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="132.0" y="1626.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 = 毛需求</text><path d="M280.0 1620.0 L242.0 1620.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="270.0" y="1611.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="end">否</text><path d="M132.0 1648.0 L132.0 1972.0 L425.0 1972.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="650.0" y="1735.0" width="320" height="72" rx="12" fill="var(--card2)" stroke="var(--hair)" stroke-width="1.3"/><text x="810.0" y="1765.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">另出一行 Local 补缺口</text><text x="810.0" y="1789.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">7 天到，补到在途到货那天</text><path d="M620.0 1771.0 L650.0 1771.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="630.0" y="1762.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><path d="M810.0 1807.0 L810.0 1907.0 L650.0 1907.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M430.0 1942.0 L430.0 1972.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round"/><path d="M430.0 1972.0 L430.0 2004.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="430.0" cy="1972.0" r="4" fill="var(--ink3)"/><path d="M580.0 2054.0 L1140.0 2054.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="590.0" y="2045.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="1128.0" y="2045.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">在途已覆盖</text><path d="M430.0 2104.0 L430.0 2138.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round"/><text x="440.0" y="2124.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><path d="M430.0 2138.0 L430.0 2170.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="430.0" cy="2138.0" r="4" fill="var(--ink3)"/><circle cx="300.0" cy="2138.0" r="16" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.5"/><text x="300.0" y="2143.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A</text><path d="M316.0 2138.0 L425.0 2138.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="276.0" y="2143.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">白名单从这里接进来</text><path d="M580.0 2220.0 L1140.0 2220.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="590.0" y="2211.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="1128.0" y="2211.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">正在清仓</text><path d="M430.0 2270.0 L430.0 2302.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="440.0" y="2290.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><path d="M590.0 2352.0 L1140.0 2352.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="600.0" y="2343.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="1128.0" y="2343.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">淡季不补</text><path d="M430.0 2402.0 L430.0 2434.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="440.0" y="2422.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><path d="M580.0 2484.0 L665.0 2484.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="590.0" y="2475.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><path d="M810.0 2510.0 L810.0 2538.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M960.0 2588.0 L1140.0 2588.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="970.0" y="2579.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><text x="1128.0" y="2579.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">乘完不到 1 件</text><path d="M660.0 2588.0 L435.0 2588.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="650.0" y="2579.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="end">是</text><path d="M430.0 2534.0 L430.0 2588.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round"/><text x="440.0" y="2554.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><path d="M430.0 2588.0 L430.0 2628.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="430.0" cy="2588.0" r="4" fill="var(--ink3)"/><path d="M600.0 2682.0 L1140.0 2682.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="610.0" y="2673.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">是</text><text x="1128.0" y="2673.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">丸晟海运不到 10 件</text><path d="M430.0 2736.0 L430.0 2768.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="440.0" y="2756.0" font-size="14" font-weight="600" fill="var(--ink2)" text-anchor="start">否</text><path d="M430.0 2838.0 L430.0 2870.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M1140.0 970.0 L1140.0 2864.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="24.0" y="359.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">能不能进</text><text x="24.0" y="630.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">补不补</text><text x="24.0" y="1236.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">补多少</text><text x="24.0" y="1489.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">扣在途</text><text x="24.0" y="2098.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">最后调整</text><text x="24.0" y="2903.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">出表</text><rect x="544.0" y="6.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="576.0" y="22.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 3</text><rect x="556.0" y="530.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="588.0" y="546.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 2</text><rect x="546.0" y="1184.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="578.0" y="1200.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 2</text><rect x="494.0" y="1706.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="526.0" y="1722.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 1</text><rect x="490.0" y="2006.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="522.0" y="2022.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 1</text><rect x="576.0" y="1860.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="608.0" y="1876.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 4</text><rect x="484.0" y="2858.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="516.0" y="2874.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 3</text><rect x="554.0" y="2858.0" width="64" height="24" rx="12" fill="var(--warn)"/><text x="586.0" y="2874.5" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">问题 5</text></svg></div>
-<figcaption>菱形是判断，顺着箭头走；右边那条线收的是所有「不补」的出口，旁边写了原因。橙色「问题 N」对应下面这次要解决的问题。A 是连接点：白名单的品不看评级和在途，算完件数直接接到「最后调整」。</figcaption>
-</figure>
-</div>
-
-<section class="w" id="issues" aria-labelledby="issues-h">
-<h2 id="issues-h">这次要解决的问题</h2>
-<p class="sub2">题目是 Max 的原话；下面写现在工具是怎么做的、出在图上哪一步。</p>
-<div class="iss">
-
-<article class="is">
-<header><span class="no">1</span><h3>补货数量有错，比如 0 库存有海运 PO 会提示不补等一系列小问题</h3></header>
-<p><b>现在</b>：在途按推算到货日算进库存，在途到了以后够卖，这一行就算「在途已覆盖」不补，哪怕现在库存是 0、在途还要几周才到。中间这段只有条码 4 开头的家居会多出一行 Local 补缺口。</p>
-<p class="where">在图上：扣在途之后的「件数 &gt; 0？」和「4 开头家居 …」两个判断。数据见下面<a href="#local">问题 1 的数据</a>。</p>
-</article>
-
-<article class="is">
-<header><span class="no">2</span><h3>高价值商品按历史动销补货会太多；新品怎么补</h3></header>
-<p><b>现在</b>：件数 = 日均 × 补货天数 − 到货时还剩的库存，不看单价和货值，贵的便宜的一样算。</p>
-<p><b>新品</b>：今年一件没卖出的不补；刚上架几天就卖很多的，日均打 4 折、夹在 5 到 10 件；用「只选」名单导出时，库里查不到的写「新品」，Qty 空着让采购填。</p>
-<p class="where">在图上：「毛需求 = 日均 × 补货天数 …」和「算日均」子流程。</p>
-</article>
-
-<article class="is">
-<header><span class="no">3</span><h3>选项复杂、审美不够、表格内容过多；PO 要手动触发，没法自动推送到邮箱，没有生成真正的 PO 单</h3></header>
-<p><b>现在</b>：先点 Update，再选自营 / 寄售 / FBH、供应商、运输方式、大类，可选导入条码名单，3 个补货参数，才能导出；Excel 25 列。导出后要自己发给供应商、自己去系统建 PO；工具里「生成 PO」那一页一直是「即将推出」。</p>
-<p class="where">在图上：开头的「采购点 Update」和最后的「导出要货表」。</p>
-</article>
-
-<article class="is">
-<header><span class="no">4</span><h3>没有 onpo 监测是否超补</h3></header>
-<p><b>现在</b>：在途只用来扣件数：下了的单都按推算到货日算进库存，过了推算日还没到的当今天到，晚多久都算。工具不会提醒「在途已经比要卖的多很多」，也不会提醒同一个品重复下单。</p>
-<p class="where">在图上：「按推算到货日把在途算进库存」那一步。</p>
-</article>
-
-<article class="is">
-<header><span class="no">5</span><h3>没有接入 AI 直接修改 PO，需要人工删改</h3></header>
-<p><b>现在</b>：要货表导出成 Excel，采购人工删改数量，再去系统建 PO。</p>
-<p class="where">在图上：最后的「导出要货表」。</p>
-</article>
-
-<article class="is">
-<header><span class="no">6</span><h3>其他问题</h3></header>
-<p>下面<a href="#blind">规则管不到、要人盯的地方</a>列了已知的几条，供参考。大家看图发现别的，也请提。</p>
-</article>
-
-</div>
-</section>
-</main>
-
-<section class="dark" id="local" aria-labelledby="local-h">
-<div class="w">
-<h2 id="local-h">问题 1 的数据：本地库存 0、海运还没到</h2>
-<p class="sub2">12-15 中午，默认参数。在途到了以后够卖、但到之前就会断货的品，现在只有条码 4 开头的家居会多出一行 Local。</p>
-<div class="grid">
-
-<article class="card">
-<div class="hd"><h3>现在怎么处理</h3><span class="st warn">问题 1</span></div>
-<ul>
-<li>只有<b>条码 4 开头的家居</b>会多出一行 Local 补缺口。条件：挂的供应商走海运或空运、过了补货门槛、有在途、在途最早一张还要 7 天以上才到、到之前会卖完。</li>
-<li><b>美护、零食、其他家居</b>一样的情况：不出 Local；海运那行照算，中间断货。</li>
-<li><b>没有在途、这次下单要走海运的</b>：只出海运那一行（60 天后到），中间没有 Local 建议，4 开头家居也一样。</li>
-</ul>
-</article>
-
-<article class="card">
-<div class="hd"><h3>数据</h3></div>
-<div class="kpis">
-<p class="kpi">102<small>现在出 Local 的品，全是 4 开头家居</small></p>
-<p class="kpi">176<small>一样的情况，不是 4 开头家居，没出</small></p>
-<p class="kpi">666<small>没有在途、库存 0，只出海运或空运那行</small></p>
-</div>
-<ul>
-<li><b>那 176 个</b>：库存已经是 0 的 136 个。美护 107、零食 65、家居 4；走海运 163、空运 13。按 4 开头家居现在那条算法算，一共约 7,126 件。</li>
-<li><b>那 666 个</b>：海运 515 个要等 60 天，空运 151 个要等 30 天，中间没有任何 Local 建议；其中 4 开头家居 55 个。另有 306 个品现在还有库存，但到货前会卖完。</li>
-</ul>
-<div class="eg">例：尤妮佳 1/2 化妆棉，丸晟海运，日均 15.6 件、库存 0，在途 468 件 12-29 到。海运那行不用补，也没有 Local；按 4 开头家居的算法，Local 要 110 件。</div>
-</article>
-
-</div>
-</div>
-</section>
-
-<div class="w">
-<section id="steps" aria-labelledby="steps-h">
-<h2 id="steps-h">每一步具体怎么算</h2>
-<p class="sub2">对应流程图上的每个判断和处理。标签是 Max 12-15 看过的结论。</p>
-<div class="grid">
-
-<article class="card" id="s1">
-<div class="hd"><h3><i class="n">1</i>先挡掉三类品，哪里都不出</h3><span class="st ok">Max 已确认</span></div>
-<ul>
-<li><b>不能进的</b>：品名带牙膏、口喷、漱口水（也认口气清新剂、口腔喷雾、洗口液、Gargle 这些写法），或者条码点了名的（Ora2 牙齿美白 17g、云南白药金口健）。</li>
-<li><b>预售的祥德斋</b>：商家按单生产，缺货是商家没做，不下 PO。品名或供应商名带「祥德斋」就算。</li>
-<li><b>ranking 9</b>：停售（白名单里的除外）。</li>
-<li>这三类在要货表、不用补的清单、所有导出里都不出现。</li>
-</ul>
-<p class="note">品名里没写这些词的，要手动把条码点进去；预售现在只认「祥德斋」一个词。</p>
-</article>
-
-<article class="card" id="s2">
-<div class="hd"><h3><i class="n">2</i>挂一家供应商，定到货日和补到日</h3><span class="st todo">待一起看</span></div>
-<ul>
-<li><b>挂哪家</b>：每个品只挂一家，2026 年起进价最低的那家（同价取最近一次进货）；今年没进过货，挂最近进货的那家。内部调库、各仓之间转货的不算。运输方式跟这家最近一批走。</li>
-<li><b>哪天到</b>：今天 + 海运 60 / 空运 30 / 本地 7 天；EHO GLOBAL 21 天。</li>
-<li><b>补到哪天</b>：到货后 30 天；Korsmet 只补 7 天（每周补）。</li>
-<li>工具第 ④ 步可以统一填「最早到货」「补到」两个日期，填了所有行都按它。</li>
-</ul>
-</article>
-
-<article class="card" id="s3">
-<div class="hd"><h3><i class="n">3</i>日均 = 有货的日子平均一天卖几件</h3><span class="st ok">已确认</span><span class="st todo">4 种特例待看</span></div>
-<ul>
-<li>日均 = 这段时间卖掉的件数 ÷ 这段时间有货的天数。</li>
-<li>默认看 YTD（2026-01-01 到昨天）；第 ④ 步可以改成近 1 / 2 / 3 / 6 个月。选的那段一天有货都没有，就自动往更长的时段退，最后退到 YTD。</li>
-<li>有货天数从第一次卖出那天算起；卖断货到补货后再次卖出之间的天不算，断货不会把日均拉低。</li>
-<li>退货只有货退回了库存才扣回来。只看加拿大 0 仓。</li>
-<li>有四种情况不直接用这个数，见<a href="#special">日均的四种特例</a>。</li>
-</ul>
-</article>
-
-<article class="card" id="s4">
-<div class="hd"><h3><i class="n">4</i>白名单和评级，定补不补</h3><span class="st ok">已确认</span><span class="st todo">季节品待看</span></div>
-<ul>
-<li><b>白名单 13 个品</b>：固定按月度量补（月度量 − 库存），不看动销、在途、评级。</li>
-<li><b>不看评级、直接按日均补</b>：副食粮油、季节品 ranking 7（见<a href="#season">季节品</a>）、美容仪器、美瞳 / 隐形眼镜、书籍 / 杂志、运动 / 户外。</li>
-<li><b>不补</b>：今年一件没卖出（日均 0）、没有一级类目、同类目在售品不到 10 个。</li>
-<li><b>评级</b>：同一个一级类目里，按日均和每天卖的金额各排一次：任一项进前 20% 是 A，进前 50% 是 B，其余是 C。A、B 补；寄售、FBH 的 C 也补；<b>自营的 C 不补</b>，库存 0 也不补（Max 12-15 确认这样对）。</li>
-</ul>
-<div class="eg">补货门槛就是本类目的 B 级线，各类目不一样，跟着数据变。比如 10-23 那天：零食每天 1.45 件或 6.23 加币，饮料 1.71 件或 6.94 加币，美妆护肤 0.33 件或 4.60 加币，健康保健 0.56 件或 5.54 加币。</div>
-</article>
-
-<article class="card" id="s5">
-<div class="hd"><h3><i class="n">5</i>件数 = 补货天数里要卖的量，减掉到货时还剩的</h3><span class="st todo">待一起看</span></div>
-<ul>
-<li><b>毛需求</b> = 日均 × 补货天数 − 到货时还剩的库存。到货时还剩的 = 现在库存 − 到货前要卖掉的，最少 0。毛需求 ≤ 0 就是库存够卖，不补。</li>
-<li>不凑整（11-25 起），算出来几件就是几件。</li>
-</ul>
-<div class="eg"><b>举例</b>（数是假设的）：日均 2 件、库存 50。走海运，60 天到货前要卖 120 件，到货时剩 0 → 补 2 × 30 = <b>60 件</b>。走本地，7 天卖 14 件，到货时剩 36 → 补 60 − 36 = <b>24 件</b>。</div>
-</article>
-
-<article class="card" id="s6">
-<div class="hd"><h3><i class="n">6</i>扣在途：已经下了的单算进库存</h3><span class="st ok">扣在途已确认</span><span class="st warn">问题 1、4</span></div>
-<ul>
-<li><b>哪些算在途</b>：发加拿大 0 仓、还没收完的 PO 和询价单。RFQ、已发、已确认、已到、部分收货、转运中都算；草稿、删除、已完成不算。和周报同一套。</li>
-<li><b>哪天到</b>：下单日 + 海运 60 / 空运 30 / 本地 7 天。过了推算日还没到的，当今天到，晚多久都算（11-30 起），所以不会再到的单要采购关掉。</li>
-<li><b>怎么扣</b>：在途比这批早到，算进库存，再补够到「补到」；比这批晚到，这批先撑到在途到；比「补到」还晚，不扣。所有大类都扣（美护 11-30 起也扣）。</li>
-<li><b>丸晟</b>：PO 文件夹里放了「WS 海运在途」「WS 空运在途」两张表，就按表里的件数全扣，表里没有的码按 0；没放表，按丸晟下单量减实际入仓量重算。</li>
-<li><b>Local 补缺口</b>（只管条码 4 开头的家居）：海运 / 空运的在途还要 7 天以上才到、到之前会卖完，就多出一行运输方式 Local：7 天先到，补到在途到货那天；挂这个品最近一次本地进货的供应商，没有就挂原来那家。海运那行照算。</li>
-</ul>
-</article>
-
-<article class="card" id="s7">
-<div class="hd"><h3><i class="n">7</i>最后再调一遍：四种情况不补或少补</h3><span class="st todo">待一起看</span></div>
-<ul>
-<li><b>正在清仓</b>：挂在名字带「清仓」的在跑活动里（加拿大站），不补；套装在清仓，里面的单品也不补。</li>
-<li><b>淡季的季节品</b>：note 写「夏天品」只在 3–8 月补，「冬天品」只在 9–2 月补，别的月份不补（见<a href="#season">季节品</a>）。</li>
-<li><b>亚米比价</b>：挂在名字带「亚米比价」的在跑活动里，件数 × 0.8 往下取整（167 → 133）；乘完不到 1 件就不补。</li>
-<li><b>丸晟海运</b>：要补的不到 10 件，不补。</li>
-</ul>
-<p class="note">活动和 note 都按点 Update 那一刻读：活动开了、停了，note 改了，要重新点一次。这几条和缺货日报是同一套，改一边两边一起改。白名单也走这一步。</p>
-</article>
-
-<article class="card" id="s8">
-<div class="hd"><h3><i class="n">8</i>进要货表、导出</h3><span class="st warn">问题 3、5</span></div>
-<ul>
-<li><b>两个标记</b>：黑名单（今年第一批进货起满 3 个月、有货时平均每周卖不到 1 件 → 「黑名单」列标 Y，件数照算）；灰底（Local 零食、现在库存还够卖 14 天以上 → 整行灰底，不急，件数不变）。</li>
-<li><b>筛</b>：自营 / 寄售 / FBH、供应商、运输方式、大类；还能导入条码名单「剔除」或「只选」。只看寄售或 FBH 时，不用补的也列上，Qty 0，写原因。</li>
-<li><b>25 列</b>：供应商、运输方式、大类、SKU、UPC、品名、Cost、Qty、金额、库存、在途、评级、有货天数、净销、日均、薄窗口、白名单、黑名单、散货中、是否保留、最差保质期、最近批次、Reason、结算币种、结算价。</li>
-<li>想知道某个品为什么没补：工具左边的 Check 页和动销页会写出原因。</li>
-</ul>
-</article>
-
-</div>
-</section>
-
-<section id="special" aria-labelledby="special-h">
-<h2 id="special-h">日均的四种特例</h2>
-<p class="sub2">大部分行的日均就是「卖掉的件数 ÷ 有货天数」。下面四种情况会改这个数，导出表的「日均」列写的是改完的数。12-07 那天全表约 4,700 行里，第一种 27 行、第二种 39 行。</p>
-<div class="grid">
-
-<article class="card">
-<div class="hd"><h3>刚上架几天就卖很多：打 4 折，夹在 5 到 10 件</h3></div>
-<ul>
-<li><b>什么时候</b>：所用时段里有货不到 7 天，而且日均超过 5 件。</li>
-<li><b>怎么算</b>：日均 × 0.4，再夹在 5 到 10 件之间。评级还用没打折的日均。</li>
-<li><b>为什么有</b>：8 月第六柜，大王 M 码刚上架卖了 25 件，被推成要补 2,460 件。</li>
-</ul>
-<div class="eg">有货 2 天卖了 50 件，日均 25 → 打 4 折是 10 → <b>按 10 件算</b>。有货 3 天卖了 18 件，日均 6 → 打 4 折是 2.4 → <b>抬到 5 件</b>。</div>
-</article>
-
-<article class="card">
-<div class="hd"><h3>丸晟的空运品：最近卖得快，就往上调</h3></div>
-<ul>
-<li><b>什么时候</b>：第 ④ 步选的是 YTD，而且 2025 年起丸晟供过这个品、这个品最近一批是空运。</li>
-<li><b>怎么算</b>：取「YTD 日均」和「YTD 日均与 7 月 28 日以来日均的平均」里大的那个。只往上调，不往下调。</li>
-<li><b>7-28</b> 是亚米加拿大站上线那天，原来就定的起点。</li>
-</ul>
-<div class="eg">YTD 2 件、7-28 以来 4 件 → 平均 3 → <b>按 3 件算</b>。7-28 以来只有 1 件 → 平均 1.5，比 2 小 → <b>还是 2 件</b>。</div>
-</article>
-
-<article class="card">
-<div class="hd"><h3>新旧条码：旧码的销量并进新码</h3></div>
-<ul>
-<li><b>什么时候</b>：Max 点名的新旧条码对，现在 2 对：黛珂 CC 霜 #10（旧码停采 → 新版）、ITO 联名洁面巾（3 连 → 单包）。</li>
-<li><b>怎么算</b>：旧码卖的件数按「1 个旧码 = 几个新码」折算（ITO 3 连 = 3 个单包），加到新码；有货天数两边合起来，同一天不重复算。旧码不进要货表，旧码的在途也算到新码。</li>
-<li><b>为什么有</b>：换包装、换条码后，新码没有历史，会补太少。系统里的并码表不会自动用，要 Max 给。</li>
-</ul>
-<div class="eg">ITO 单包自己的 YTD 日均约 19 件，并上 3 连后是 <b>54.35 件</b>（11-20 的数）。</div>
-</article>
-
-<article class="card">
-<div class="hd"><h3>季节品 ranking 7：按去年同期</h3></div>
-<ul>
-<li><b>什么时候</b>：系统 ranking 是 7（季节档）。</li>
-<li><b>怎么算</b>：用这批货「到货 → 补到」那段往前推一年，看那段有货时平均一天卖几件；不看评级。</li>
-<li>去年那段没货、怎么往下找，见下面<a href="#season">季节品</a>。</li>
-</ul>
-</article>
-
-</div>
-</section>
-
-<section id="season" aria-labelledby="season-h">
-<h2 id="season-h">季节品有两套规则：一套管补多少，一套管什么时候补</h2>
-<p class="sub2">两套各认各的标记，一个品可以同时命中。</p>
-<div class="grid">
-
-<article class="card">
-<div class="hd"><h3>ranking 7（季节档）：补多少按去年同期</h3><span class="st todo">待 Max 看</span></div>
-<ol class="seq">
-<li><b>去年同期</b>：这批「到货 → 补到」往前推一年那段，有货时平均一天卖几件；到货前要卖掉的也按它算。</li>
-<li><b>去年那段一天货都没有</b>（多半当时卖断了）→ 往前多看 30 天。只往前不往后，免得把下一季的开头带进来。</li>
-<li><b>还是没有</b> → 这批 30 天内就到（本地、空运）才看近 1 个月；海运两个月后才到，不看现在卖得怎样。</li>
-<li><b>都没有</b> → 不补，Reason 写「看不出能卖多少，要补请人工定」。</li>
-</ol>
-<p class="note">不看评级，也不看今年整体比去年多卖还是少卖。</p>
-<div class="eg">11-20 那天算的：暖贴、羽绒服清洁湿巾、圣诞桌布照补；月饼、防晒、花露水、驱蚊、果蝇贴不补。</div>
-</article>
-
-<article class="card">
-<div class="hd"><h3>note 写夏天品 / 冬天品：淡季不补</h3><span class="st todo">待 Max 看</span></div>
-<ul>
-<li>系统 note 里写了「夏天品」：只在 <b>3–8 月</b>补；写了「冬天品」：只在 <b>9–2 月</b>补。比旺季（夏 5–8 月、冬 11–2 月）各早两个月开始，因为海运要两个月。</li>
-<li>别的月份一律不补，白名单和 ranking 7 也一样。不管 ranking 几；两个都写的照补。</li>
-<li><b>谁管</b>：采购在系统 note 里写。12-01 那天写了夏天品的 73 个、冬天品的 41 个。</li>
-<li>和缺货日报、周报用同一套月份。</li>
-</ul>
-<div class="eg">一个品既是 ranking 7、又写了「夏天品」：12 月直接不补；到了 3–8 月，按去年同期补。</div>
-</article>
-
-</div>
-</section>
-
-<section id="blind" aria-labelledby="blind-h">
-<h2 id="blind-h">规则管不到、要人盯的地方</h2>
-<p class="sub2">工具照规则算，下面这些情况规则管不到，供「问题 6」参考。</p>
-<div class="bl">
-<div><b>今年一件没卖出的品</b><p>日均 0，库存 0 也不补；该重新铺货的品抓不到。</p></div>
-<div><b>在途信推算日期</b><p>海运晚到、死单、最后没下成的 RFQ，都会让这批补少；不会再到的单要关掉。多张在途按最早那张的到货日一起算。</p></div>
-<div><b>丸晟在途表没有到货日</b><p>按和这批一起到全扣；表要列全，表里没有的码按 0；放表后要重新点 Update。</p></div>
-<div><b>丸晟海运不到 10 件</b><p>慢销品默认一直不出，库存 0 也一样；要手工加，或者把「补到」填远一点。</p></div>
-<div><b>活动和 note 只认字</b><p>活动名里没写「清仓」「亚米比价」的不算；note 只认「夏天品」「冬天品」。</p></div>
-<div><b>季节品按去年同期</b><p>不看今年整体涨跌；去年同期和近 1 个月都没货的不补，要人工定。</p></div>
-<div><b>灰底只看现在库存</b><p>不看在途，也不看到货要几天。</p></div>
-<div><b>Cost 可能显示 0</b><p>取标准成本和批次最低价里小的那个，标准成本是 0 的会显示 0。</p></div>
-<div><b>YTD 固定从 2026-01-01 算</b><p>进 2027 年后，YTD 是一年多的平均。</p></div>
-</div>
-</section>
-
-<footer>
-<p>按补货工具 v2.2.4（12-07）的规则画；数据是 12-15 中午默认参数跑的。规则改了这页跟着改。</p>
-<p>2026-12-15：初版；同日改成标准流程图，加上这次要解决的 6 个问题。</p>
-</footer>
-</div>
+<header class="top"><h1>PO 自动化 · 补货流程图</h1><p>鼠标放到 <span class="qi">?</span> 上看说明，<span class="qi p">?</span> 是这次要改的问题（手机上点一下）。按补货工具 v2.2.4 的规则画，2026-12-15。</p></header>
+<main><div class="scroll"><svg viewBox="0 0 1200 3378" role="img" aria-label="补货工具的判断流程图：采购点 Update 拉数据后，每个在售品依次判断能不能进、挂供应商、算日均、白名单、评级、算毛需求、扣在途、最后调整，过了的进要货表并导出；不补的出口都汇到右边的「不补」。图上的问号可以看说明。"><defs><filter id="sh" x="-8%" y="-15%" width="116%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000" flood-opacity=".09"/></filter><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink3)"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--warn)"/></marker></defs><rect x="14" y="110.0" width="1172" height="224.0" rx="26" fill="var(--card)"/><text x="40.0" y="141.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">拉数据</text><rect x="14" y="368.0" width="1172" height="172.0" rx="26" fill="var(--card)"/><text x="40.0" y="399.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">能不能进</text><rect x="14" y="574.0" width="1172" height="234.0" rx="26" fill="var(--card)"/><text x="40.0" y="605.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">挂供应商、算日均</text><rect x="14" y="842.0" width="1172" height="570.0" rx="26" fill="var(--card)"/><text x="40.0" y="873.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">补不补</text><rect x="14" y="1446.0" width="1172" height="960.0" rx="26" fill="var(--card)"/><text x="40.0" y="1477.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">补多少、扣在途</text><rect x="14" y="2440.0" width="1172" height="664.0" rx="26" fill="var(--card)"/><text x="40.0" y="2471.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">最后调整</text><rect x="14" y="3138.0" width="1172" height="226.0" rx="26" fill="var(--card)"/><text x="40.0" y="3169.0" font-size="15" font-weight="600" fill="var(--ink3)" text-anchor="start">出表</text><rect x="280.0" y="18.0" width="320" height="56" rx="28.0" fill="var(--ink)" filter="url(#sh)"/><text x="440.0" y="52.3" font-size="17" font-weight="600" fill="var(--bg)" text-anchor="middle">开始：采购点「Update」</text><polygon points="252.0,156.0 650.0,156.0 628.0,234.0 230.0,234.0" fill="var(--card2)" stroke-linejoin="round" filter="url(#sh)"/><text x="440.0" y="179.4" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">拉数据</text><text x="440.0" y="203.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">在售品、库存、每天卖了几件、进货批次、</text><text x="440.0" y="223.3" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">在途 PO、在跑活动、季节 note、丸晟在途表</text><rect x="280.0" y="264.0" width="320" height="52" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="440.0" y="296.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">每个在售品走一遍</text><polygon points="440.0,414.0 610.0,468.0 440.0,522.0 270.0,468.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="463.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">不能进、预售，</text><text x="440.0" y="484.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">或 ranking 9？</text><rect x="240.0" y="620.0" width="400" height="70" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="440.0" y="649.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">挂一家供应商</text><text x="440.0" y="673.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">定运输方式、到货日、补到日</text><rect x="240.0" y="720.0" width="400" height="70" rx="14" fill="var(--card2)" filter="url(#sh)"/><line x1="253.0" y1="721.0" x2="253.0" y2="789.0" stroke="var(--hair)" stroke-width="1.4"/><line x1="627.0" y1="721.0" x2="627.0" y2="789.0" stroke="var(--hair)" stroke-width="1.4"/><text x="440.0" y="749.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">算日均</text><text x="440.0" y="773.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">有货的日子平均一天卖几件，含四种特例</text><polygon points="440.0,888.0 590.0,938.0 440.0,988.0 290.0,938.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="943.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">白名单？</text><polygon points="440.0,1018.0 610.0,1072.0 440.0,1126.0 270.0,1072.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="1067.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">副食粮油、季节品</text><text x="440.0" y="1088.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">等不看评级？</text><polygon points="440.0,1156.0 610.0,1210.0 440.0,1264.0 270.0,1210.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="1205.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">卖过、有类目、</text><text x="440.0" y="1226.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">同类目够 10 个？</text><polygon points="440.0,1294.0 590.0,1344.0 440.0,1394.0 290.0,1344.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="1349.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">A 级或 B 级？</text><rect x="250.0" y="1492.0" width="380" height="70" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="440.0" y="1521.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">算毛需求</text><text x="440.0" y="1545.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">日均 × 补货天数 − 到货时还剩的库存</text><polygon points="440.0,1592.0 590.0,1642.0 440.0,1692.0 290.0,1642.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="1647.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">毛需求 &gt; 0？</text><polygon points="440.0,1722.0 610.0,1776.0 440.0,1830.0 270.0,1776.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="1771.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">丸晟，且放了</text><text x="440.0" y="1792.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">在途表？</text><polygon points="440.0,1860.0 590.0,1910.0 440.0,1960.0 290.0,1910.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="1915.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">有在途？</text><polygon points="440.0,1990.0 630.0,2059.0 440.0,2128.0 250.0,2059.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="2043.8" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">4 开头家居，</text><text x="440.0" y="2064.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">在途 7 天以上才到、</text><text x="440.0" y="2086.0" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">到之前会卖完？</text><rect x="220.0" y="2158.0" width="440" height="70" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="440.0" y="2187.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">在途算进库存，再算件数</text><text x="440.0" y="2211.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">推算到货：下单日 + 海运 60 / 空运 30 / 本地 7 天</text><polygon points="440.0,2288.0 590.0,2338.0 440.0,2388.0 290.0,2338.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="2343.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 &gt; 0？</text><polygon points="440.0,2524.0 590.0,2574.0 440.0,2624.0 290.0,2574.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="2579.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">正在清仓？</text><polygon points="440.0,2654.0 600.0,2704.0 440.0,2754.0 280.0,2704.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="2709.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">淡季的季节品？</text><polygon points="440.0,2784.0 590.0,2834.0 440.0,2884.0 290.0,2834.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="2839.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">亚米比价？</text><rect x="681.0" y="2808.0" width="290" height="52" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="826.0" y="2840.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 × 0.8，往下取整</text><polygon points="826.0,2888.0 976.0,2938.0 826.0,2988.0 676.0,2938.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="826.0" y="2943.9" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">还有 1 件以上？</text><polygon points="440.0,2978.0 610.0,3032.0 440.0,3086.0 270.0,3032.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="440.0" y="3027.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">丸晟 + 海运，</text><text x="440.0" y="3048.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">不到 10 件？</text><rect x="250.0" y="3184.0" width="380" height="70" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="440.0" y="3213.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">进要货表</text><text x="440.0" y="3237.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">打标：黑名单、灰底</text><rect x="270.0" y="3284.0" width="340" height="56" rx="28.0" fill="var(--ink)" filter="url(#sh)"/><text x="440.0" y="3318.3" font-size="17" font-weight="600" fill="var(--bg)" text-anchor="middle">导出要货表（Excel）</text><rect x="836.0" y="3278.0" width="320" height="68" rx="34.0" fill="var(--warnb)" stroke="var(--warn)" stroke-width="1.5"/><text x="996.0" y="3306.3" font-size="17" font-weight="600" fill="var(--warn)" text-anchor="middle">不补</text><text x="996.0" y="3330.4" font-size="14" font-weight="400" fill="var(--warn)" text-anchor="middle">只看寄售 / FBH 时会列出，Qty 0</text><path d="M440.0 74.0 L440.0 156.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 234.0 L440.0 264.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 316.0 L440.0 414.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 522.0 L440.0 620.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 690.0 L440.0 720.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 790.0 L440.0 888.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 988.0 L440.0 1018.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1126.0 L440.0 1156.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1264.0 L440.0 1294.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1394.0 L440.0 1492.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1562.0 L440.0 1592.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1692.0 L440.0 1722.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1830.0 L440.0 1860.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 1960.0 L440.0 1990.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 2128.0 L440.0 2158.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="686.0" y="440.0" width="280" height="56" rx="28.0" fill="var(--todob)"/><text x="826.0" y="474.3" font-size="17" font-weight="600" fill="var(--ink2)" text-anchor="middle">不出现在任何表里</text><path d="M610.0 468.0 L686.0 468.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="622.0" y="458.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="636.0" y="472.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><rect x="31.0" y="906.0" width="210" height="64" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="136.0" y="933.1" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 = 月度量</text><text x="136.0" y="955.5" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">− 库存</text><path d="M290.0 938.0 L241.0 938.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="252.0" y="928.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="266.0" y="942.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M136.0 970.0 L136.0 1000.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="136.0" cy="1016.0" r="16" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.5"/><text x="136.0" y="1021.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A</text><text x="162.0" y="1021.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="start">接到「最后调整」</text><path d="M270.0 1072.0 L222.0 1072.0 L222.0 1527.0 L250.0 1527.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="232.0" y="1062.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="246.0" y="1076.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M610.0 1210.0 L1146.0 1210.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="622.0" y="1200.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="636.0" y="1214.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><text x="1134.0" y="1201.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">没卖出、没类目、同类太少</text><polygon points="826.0,1290.0 986.0,1344.0 826.0,1398.0 666.0,1344.0" fill="var(--dfill)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/><text x="826.0" y="1339.4" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">C 级：</text><text x="826.0" y="1360.5" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">寄售或 FBH？</text><path d="M590.0 1344.0 L666.0 1344.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="602.0" y="1334.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="616.0" y="1348.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><path d="M826.0 1398.0 L826.0 1527.0 L630.0 1527.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="812.0" y="1403.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="826.0" y="1417.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M986.0 1344.0 L1146.0 1344.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="998.0" y="1334.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="1012.0" y="1348.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><text x="1134.0" y="1335.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">自营的 C 级</text><path d="M590.0 1642.0 L1146.0 1642.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="602.0" y="1632.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="616.0" y="1646.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><text x="1134.0" y="1633.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">库存够卖</text><rect x="676.0" y="1748.0" width="300" height="56" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="826.0" y="1782.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 = 毛需求 − 表里在途</text><path d="M610.0 1776.0 L676.0 1776.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="622.0" y="1766.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="636.0" y="1780.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M976.0 1776.0 L1010.0 1776.0 L1010.0 2258.0 L445.0 2258.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="30.0" y="1882.0" width="220" height="56" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="140.0" y="1916.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">件数 = 毛需求</text><path d="M290.0 1910.0 L250.0 1910.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="252.0" y="1900.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="266.0" y="1914.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><path d="M140.0 1938.0 L140.0 2258.0 L435.0 2258.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="666.0" y="2023.0" width="320" height="72" rx="14" fill="var(--card2)" filter="url(#sh)"/><text x="826.0" y="2053.3" font-size="17" font-weight="600" fill="var(--ink)" text-anchor="middle">另出一行 Local 补缺口</text><text x="826.0" y="2077.4" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="middle">7 天到，补到在途到货那天</text><path d="M630.0 2059.0 L666.0 2059.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="642.0" y="2049.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="656.0" y="2063.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M826.0 2095.0 L826.0 2193.0 L660.0 2193.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 2228.0 L440.0 2258.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round"/><path d="M440.0 2258.0 L440.0 2288.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="440.0" cy="2258.0" r="4" fill="var(--ink3)"/><path d="M590.0 2338.0 L1146.0 2338.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="602.0" y="2328.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="616.0" y="2342.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><text x="1134.0" y="2329.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">在途已覆盖</text><path d="M440.0 2388.0 L440.0 2494.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round"/><path d="M440.0 2494.0 L440.0 2524.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="440.0" cy="2494.0" r="4" fill="var(--ink3)"/><circle cx="310.0" cy="2494.0" r="16" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.5"/><text x="310.0" y="2499.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A</text><path d="M326.0 2494.0 L435.0 2494.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><text x="286.0" y="2499.0" font-size="14" font-weight="400" fill="var(--ink2)" text-anchor="end">白名单从这里接进来</text><path d="M590.0 2574.0 L1146.0 2574.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="602.0" y="2564.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="616.0" y="2578.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><text x="1134.0" y="2565.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">正在清仓</text><path d="M440.0 2624.0 L440.0 2654.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M600.0 2704.0 L1146.0 2704.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="612.0" y="2694.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="626.0" y="2708.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><text x="1134.0" y="2695.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">淡季不补</text><path d="M440.0 2754.0 L440.0 2784.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M590.0 2834.0 L681.0 2834.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="602.0" y="2824.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="616.0" y="2838.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M826.0 2860.0 L826.0 2888.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M976.0 2938.0 L1146.0 2938.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="988.0" y="2928.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="1002.0" y="2942.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><text x="1134.0" y="2929.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">乘完不到 1 件</text><path d="M676.0 2938.0 L445.0 2938.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><rect x="636.0" y="2928.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="650.0" y="2942.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><path d="M440.0 2884.0 L440.0 2938.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round"/><path d="M440.0 2938.0 L440.0 2978.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><circle cx="440.0" cy="2938.0" r="4" fill="var(--ink3)"/><path d="M610.0 3032.0 L1146.0 3032.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="622.0" y="3022.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="636.0" y="3036.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><text x="1134.0" y="3023.0" font-size="13.5" font-weight="500" fill="var(--warn)" text-anchor="end">丸晟海运不到 10 件</text><path d="M440.0 3086.0 L440.0 3184.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M440.0 3254.0 L440.0 3284.0" fill="none" stroke="var(--ink3)" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M1146.0 1210.0 L1146.0 3278.0" fill="none" stroke="var(--warn)" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".75" marker-end="url(#ahw)"/><rect x="426.0" y="527.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="541.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="993.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1007.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="1131.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1145.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="1269.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1283.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><rect x="426.0" y="1399.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1413.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><rect x="426.0" y="1697.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1711.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><rect x="426.0" y="1835.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1849.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="1965.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="1979.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><rect x="426.0" y="2133.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="2147.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="2393.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="2407.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">是</text><rect x="426.0" y="2629.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="2643.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="2759.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="2773.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="2889.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="2903.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><rect x="426.0" y="3091.0" width="28" height="20" rx="10" fill="var(--card2)" stroke="var(--hair)"/><text x="440.0" y="3105.6" font-size="12.5" font-weight="600" fill="var(--ink2)" text-anchor="middle">否</text><g class="qa" tabindex="0" role="button" aria-label="开始" data-h="开始"><title>采购在工具里点「Update Data」，25–45 秒把最新数据拉下来。
+之后改日期、改筛选、导出都在本地一秒内算完，不用再连库。</title><circle cx="622.0" cy="46.0" r="12" fill="var(--blue)"/><text x="622.0" y="51.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa qp" tabindex="0" role="button" aria-label="问题 3 · 这次要改" data-h="问题 3 · 这次要改"><title>选项复杂，审美不够，表格内容过多，且 PO 需要手动触发，没法自动推送到自己邮箱，没有生成真正的 PO 单。
+现在：先点 Update，再选自营 / 寄售 / FBH、供应商、运输方式、大类，可选条码名单和 3 个补货参数，才能导出 25 列的 Excel；导出后要自己发给供应商、自己去系统建 PO；工具里「生成 PO」那一页一直是「即将推出」。</title><circle cx="652.0" cy="46.0" r="12" fill="var(--warn)"/><text x="652.0" y="51.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="拉哪些数据" data-h="拉哪些数据"><title>加拿大 0 仓的在售品和可售库存。
+2026-01-01 起每天卖了几件（流水按月存在本地，只拉缺的月份和当月）。
+所有进货批次：供应商、进价、运输方式。
+在途：还没收完的 PO 和询价单。
+正在跑的清仓、亚米比价活动。
+系统 note 里写的「夏天品」「冬天品」。
+PO 文件夹里放的丸晟海运 / 空运在途表（放了才读）。</title><circle cx="632.0" cy="173.0" r="12" fill="var(--blue)"/><text x="632.0" y="178.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="不能进、预售、ranking 9 是什么" data-h="不能进、预售、ranking 9 是什么"><title>不能进：品名带牙膏、口喷、漱口水（也认口气清新剂、口腔喷雾、洗口液、Gargle 这些写法），或条码点了名的（Ora2 牙齿美白 17g、云南白药金口健）。
+预售：祥德斋。商家按单生产，缺货是商家没做，不下 PO；品名或供应商名带「祥德斋」就算。
+ranking 9：停售（白名单里的除外）。
+这三类在要货表、不用补的清单、所有导出里都不出现。</title><circle cx="580.0" cy="428.0" r="12" fill="var(--blue)"/><text x="580.0" y="433.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="挂哪家供应商、哪天到" data-h="挂哪家供应商、哪天到"><title>每个品只挂一家：2026 年起进价最低的那家，同价取最近一次进货；今年没进过货，就挂最近进货的那家。内部调库、各仓之间转货不算。
+运输方式跟这家最近一批走。
+到货日 = 今天 + 海运 60 / 空运 30 / 本地 7 天（EHO GLOBAL 21 天）。
+补到 = 到货后 30 天（Korsmet 只补 7 天）。
+工具第 ④ 步可以统一填「最早到货」「补到」两个日期。</title><circle cx="622.0" cy="637.0" r="12" fill="var(--blue)"/><text x="622.0" y="642.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="日均怎么算" data-h="日均怎么算"><title>日均 = 这段时间卖掉的件数 ÷ 有货的天数。默认 YTD（2026-01-01 到昨天），可选近 1 / 2 / 3 / 6 个月；选的那段没货，就往更长的时段退。
+有货天数从第一次卖出那天算，卖断货的日子不算；退货退回库存才扣。
+四种特例：
+① 有货不到 7 天、日均超过 5 件：× 0.4，夹在 5 到 10 件（防刚上架卖了一波就补一大堆）。
+② 丸晟空运品（选 YTD 时）：取「YTD」和「YTD 与 7-28 以来的平均」里大的，只往上调。
+③ 新旧条码：旧码的销量并进新码（现在 2 对：黛珂 CC 霜 #10、ITO 洁面巾 3 连 → 单包）。
+④ 季节品 ranking 7：用去年同期的日均（去年没货往前多看 30 天；30 天内到才看近 1 个月；都没有就不补）。</title><circle cx="608.0" cy="737.0" r="12" fill="var(--blue)"/><text x="608.0" y="742.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="白名单" data-h="白名单"><title>13 个品，按固定月度量补：件数 = 月度量 − 现在库存。
+不看动销、在途、评级、黑名单；算完从连接点 A 直接接到「最后调整」（清仓、淡季、丸晟海运不到 10 件这几条照样管）。</title><circle cx="560.0" cy="902.0" r="12" fill="var(--blue)"/><text x="560.0" y="907.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="哪些类目不看评级" data-h="哪些类目不看评级"><title>这几类不排 A / B / C，直接按日均算件数：
+副食粮油；
+季节品（ranking 7，日均用去年同期）；
+美容仪器、美瞳 / 隐形眼镜、书籍 / 杂志、运动 / 户外。</title><circle cx="580.0" cy="1032.0" r="12" fill="var(--blue)"/><text x="580.0" y="1037.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="能不能评级" data-h="能不能评级"><title>三条都满足才往下评级：
+今年卖出过（日均 &gt; 0）；
+有一级类目；
+同一个一级类目有销量的在售品 ≥ 10 个（太少排不了名次）。
+有一条不满足就不补，库存 0 也不补。</title><circle cx="580.0" cy="1170.0" r="12" fill="var(--blue)"/><text x="580.0" y="1175.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="A / B / C 怎么评" data-h="A / B / C 怎么评"><title>同一个一级类目里，按日均和每天卖的金额各排一次：任一项进前 20% 是 A，进前 50% 是 B，其余是 C。
+补货门槛就是本类目的 B 级线，各类目不一样，例如 10-23 那天零食是每天 1.45 件或 6.23 加币。
+评级按第 ④ 步选的那段时间算。</title><circle cx="560.0" cy="1308.0" r="12" fill="var(--blue)"/><text x="560.0" y="1313.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="C 级补不补" data-h="C 级补不补"><title>寄售、FBH 的品本来就是挑过的慢销品，C 级也照补（10-28 起）。
+自营的 C 级不补，库存 0 也不补。
+自营 / 寄售 / FBH 看 0 仓最新一批进货的结算类型。</title><circle cx="956.0" cy="1304.0" r="12" fill="var(--blue)"/><text x="956.0" y="1309.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="毛需求怎么算" data-h="毛需求怎么算"><title>毛需求 = 日均 × 补货天数 − 到货时还剩的库存。
+补货天数 = 补到 − 到货，默认 30 天。
+到货时还剩的 = 现在库存 − 到货前要卖掉的，最少 0。
+例（数是假设的）：日均 2 件、库存 50、走海运 60 天到 → 到货时剩 0 → 补 2 × 30 = 60 件。
+不凑整，算出来几件就是几件。</title><circle cx="612.0" cy="1509.0" r="12" fill="var(--blue)"/><text x="612.0" y="1514.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa qp" tabindex="0" role="button" aria-label="问题 2 · 这次要改" data-h="问题 2 · 这次要改"><title>高价值商品补货数量如果按历史动销补货会太多，另外就是对于新品补货。
+现在：件数只看日均，不看单价和货值。新品：今年没卖出的不补；刚上架几天就卖很多的，日均打 4 折、夹在 5–10 件；用「只选」名单导出时，库里查不到的写「新品」，Qty 空着让采购填。</title><circle cx="584.0" cy="1509.0" r="12" fill="var(--warn)"/><text x="584.0" y="1514.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="毛需求 &gt; 0" data-h="毛需求 &gt; 0"><title>毛需求 ≤ 0，说明现在的库存撑得到「补到」那天，不用补（原因写「库存够卖」）。</title><circle cx="560.0" cy="1606.0" r="12" fill="var(--blue)"/><text x="560.0" y="1611.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="丸晟在途表" data-h="丸晟在途表"><title>PO 文件夹里放了「WS 海运在途」「WS 空运在途」表时：挂丸晟、运输方式对得上的行（海运表管海运，空运表管空运），在途按表里的件数，表里没有的码按 0。
+表里没有到货日，按和这批一起到全扣：件数 = 毛需求 − 表里在途。
+没放表就按系统在途（丸晟按下单量减实际入仓量重算）。</title><circle cx="580.0" cy="1736.0" r="12" fill="var(--blue)"/><text x="580.0" y="1741.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="哪些算在途" data-h="哪些算在途"><title>发加拿大 0 仓、还没收完的 PO 和询价单：RFQ、已发、已确认、已到、部分收货、转运中都算；草稿、删除、已完成不算。
+件数 = 下单量 − 已核销。和周报同一套。</title><circle cx="560.0" cy="1874.0" r="12" fill="var(--blue)"/><text x="560.0" y="1879.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="Local 补缺口" data-h="Local 补缺口"><title>只管条码 4 开头的家居：在途最早一张还要 7 天以上才到、到之前库存会卖完，就另出一行运输方式 Local。
+Local 7 天先到，补到在途到货那天；挂这个品最近一次本地进货的供应商，没有就挂原来那家。
+海运那行照原来算，所以同一个品会有两行。</title><circle cx="600.0" cy="2004.0" r="12" fill="var(--blue)"/><text x="600.0" y="2009.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="在途怎么扣" data-h="在途怎么扣"><title>推算到货 = 下单日 + 海运 60 / 空运 30 / 本地 7 天；过了推算日还没到的当今天到，晚多久都算。
+在途比这批早到：算进库存，再补够到「补到」。
+比这批晚到：这批先撑到在途到。
+比「补到」还晚：不扣。
+多张在途按最早那张的到货日一起算。所有大类都扣。</title><circle cx="642.0" cy="2175.0" r="12" fill="var(--blue)"/><text x="642.0" y="2180.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa qp" tabindex="0" role="button" aria-label="问题 4 · 这次要改" data-h="问题 4 · 这次要改"><title>没有 onpo 监测是否超补。
+现在：在途只用来扣件数，过了推算日还没到的也一直算；工具不会提醒「在途已经比要卖的多很多」，也不会提醒同一个品重复下单。</title><circle cx="614.0" cy="2175.0" r="12" fill="var(--warn)"/><text x="614.0" y="2180.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="件数 &gt; 0" data-h="件数 &gt; 0"><title>扣完在途后件数 ≤ 0，说明在途到了就够卖，这一行不补（原因写「在途已覆盖」）。</title><circle cx="560.0" cy="2302.0" r="12" fill="var(--blue)"/><text x="560.0" y="2307.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa qp" tabindex="0" role="button" aria-label="问题 1 · 这次要改" data-h="问题 1 · 这次要改"><title>补货数量有错，比如 0 库存有海运 PO 会提示不补等一系列小问题。
+现在：扣完在途够卖，就算「在途已覆盖」不补，哪怕现在库存 0、在途还要几周才到；中间这段只有条码 4 开头的家居会多出一行 Local。
+12-15 中午：176 个品在途到之前会断货却没有 Local（136 个库存已经是 0），例：尤妮佳 1/2 化妆棉，日均 15.6、库存 0，在途 12-29 才到。另有 666 个品没有在途、库存 0，只出海运或空运那一行。</title><circle cx="532.0" cy="2302.0" r="12" fill="var(--warn)"/><text x="532.0" y="2307.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="正在清仓" data-h="正在清仓"><title>这个品挂在名字带「清仓」的在跑活动里（加拿大站），不补；套装在清仓，里面的单品也不补。
+按点 Update 那一刻的活动算。和缺货日报同一套。</title><circle cx="560.0" cy="2538.0" r="12" fill="var(--blue)"/><text x="560.0" y="2543.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="淡季的季节品" data-h="淡季的季节品"><title>系统 note 写了「夏天品」：只在 3–8 月补；写了「冬天品」：只在 9–2 月补。比旺季各早两个月开始，因为海运要两个月。
+别的月份一律不补，白名单也一样。note 由采购在系统里写，改了要重新点 Update。</title><circle cx="570.0" cy="2668.0" r="12" fill="var(--blue)"/><text x="570.0" y="2673.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="亚米比价" data-h="亚米比价"><title>挂在名字带「亚米比价」的在跑活动里：件数 × 0.8 往下取整（167 → 133）；乘完不到 1 件就不补。
+和缺货日报同一套。</title><circle cx="560.0" cy="2798.0" r="12" fill="var(--blue)"/><text x="560.0" y="2803.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="丸晟海运不到 10 件" data-h="丸晟海运不到 10 件"><title>挂丸晟、走海运的行，要补的不到 10 件就不出（11-25 起）。
+慢销品因此默认一直不出，库存 0 也一样；要补可以手工加，或把「补到」填远一点。</title><circle cx="580.0" cy="2992.0" r="12" fill="var(--blue)"/><text x="580.0" y="2997.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="两个标记" data-h="两个标记"><title>件数都不变：
+黑名单：今年第一批进货起满 3 个月、有货时平均每周卖不到 1 件，「黑名单」列标 Y。
+灰底：Local 零食、现在库存还够卖 14 天以上，整行灰底，意思是不急，等快卖完再一次补够一个月。</title><circle cx="612.0" cy="3201.0" r="12" fill="var(--blue)"/><text x="612.0" y="3206.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="导出" data-h="导出"><title>采购选自营 / 寄售 / FBH、供应商、运输方式、大类，可导入条码名单「剔除」或「只选」，点 Export 出 Excel。
+25 列：供应商、运输方式、大类、SKU、UPC、品名、Cost、Qty、金额、库存、在途、评级、有货天数、净销、日均、薄窗口、白名单、黑名单、散货中、是否保留、最差保质期、最近批次、Reason、结算币种、结算价。
+每行 Reason 写清为什么补这么多。</title><circle cx="632.0" cy="3312.0" r="12" fill="var(--blue)"/><text x="632.0" y="3317.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa qp" tabindex="0" role="button" aria-label="问题 5 · 这次要改" data-h="问题 5 · 这次要改"><title>没有接入 AI 直接修改 PO，需要人工删改。
+现在：要货表导出成 Excel，采购人工删改数量，再去系统建 PO。</title><circle cx="662.0" cy="3312.0" r="12" fill="var(--warn)"/><text x="662.0" y="3317.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g><g class="qa" tabindex="0" role="button" aria-label="不补的品去哪了" data-h="不补的品去哪了"><title>不进要货表。选「只看寄售」或「只看 FBH」导出时会列出来，Qty 0，Reason 写为什么不补。
+工具左边的 Check 页、动销页也能查某个品为什么不补。</title><circle cx="814.0" cy="3312.0" r="12" fill="var(--blue)"/><text x="814.0" y="3317.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">?</text></g></svg></div></main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script>
+{
+const tip=document.getElementById('tip');
+const qs=[...document.querySelectorAll('.qa')];
+for(const g of qs){const ti=g.querySelector('title');g.dataset.b=ti?ti.textContent:'';if(ti)ti.remove()}
+let cur=null;
+function show(g){
+  cur=g;tip.className='tip'+(g.classList.contains('qp')?' p':'');
+  const h=document.createElement('b');h.textContent=g.dataset.h||'';
+  tip.replaceChildren(h,...g.dataset.b.split('\n').map(s=>{const p=document.createElement('p');p.textContent=s;return p}));
+  tip.hidden=false;
+  const r=g.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=r.right+12,y=r.top-10;
+  if(x+tw>innerWidth-12)x=r.left-12-tw;
+  if(x<12)x=Math.max(12,(innerWidth-tw)/2);
+  if(y+th>innerHeight-12)y=innerHeight-12-th;
+  if(y<12)y=12;
+  tip.style.left=(x+scrollX)+'px';tip.style.top=(y+scrollY)+'px';
+}
+function hide(){tip.hidden=true;cur=null}
+for(const g of qs){
+  g.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')show(g)});
+  g.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide()});
+  g.addEventListener('click',ev=>{ev.stopPropagation();if(cur===g&&ev.pointerType!=='mouse')hide();else show(g)});
+  g.addEventListener('focus',()=>show(g));
+  g.addEventListener('blur',hide);
+  g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(g)}});
+}
+document.addEventListener('click',hide);
+addEventListener('keydown',ev=>{if(ev.key==='Escape')hide()});
+addEventListener('scroll',()=>{if(cur&&!cur.matches(':hover'))hide()},{passive:true});
+}
+</script>
 </body>
 </html>
